@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopkeeper Entry Form</title>
+    <style>
+        /* --- Global Styles --- */
+        :root {
+            --primary-color: #007bff;
+            --light-color: #ffffff;
+            --dark-color: #212529;
+            --grey-color: #f4f7f6;
+            --border-radius: 8px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--grey-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--dark-color);
+        }
+
+        /* --- Main Container --- */
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background-color: var(--light-color);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        /* --- Header --- */
+        header {
+            background-color: var(--primary-color);
+            color: var(--light-color);
+            padding: 20px 25px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        /* --- Form --- */
+        .entry-form {
+            padding: 25px;
+            display: grid;
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ced4da;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            box-sizing: border-box; /* Important for padding */
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
+        }
+
+        /* --- Button Group --- */
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .btn {
+            padding: 12px 15px;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        
+        .btn:hover {
+            opacity: 0.85;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--light-color);
+        }
+        
+        .btn-secondary {
+            background-color: #6c757d;
+            color: var(--light-color);
+        }
+
+        /* --- QR Code Display --- */
+        .qr-container {
+            text-align: center;
+            padding: 0 25px 25px;
+        }
+        
+        .qr-container h3 {
+            margin-top: 0;
+        }
+
+        #qr-image {
+            width: 100%;
+            max-width: 250px;
+            height: auto;
+            margin-top: 15px;
+            border: 1px solid #eee;
+            border-radius: var(--border-radius);
+        }
+        
+        /* --- Feedback Message --- */
+        #feedback {
+            text-align: center;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        .success { color: #28a745; }
+        .error { color: #dc3545; }
+
+        /* --- Responsive Design --- */
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .button-group {
+                grid-template-columns: 1fr; /* Stack buttons on small screens */
+            }
+            
+            header h1 {
+                font-size: 1.25rem;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Customer & Product Entry</h1>
+        </header>
+
+        <form class="entry-form" id="shop-form">
+            <div class="input-group">
+                <label for="customer-name">Customer Name</label>
+                <input type="text" id="customer-name" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="customer-phone">Customer Phone</label>
+                <input type="tel" id="customer-phone" required>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid #eee;">
+
+            <div class="input-group">
+                <label for="product-name">Product Name</label>
+                <input type="text" id="product-name" required>
+            </div>
+            
+            <div class="input-group">
+                <label for="product-price">Price ($)</label>
+                <input type="number" id="product-price" step="0.01" min="0" required>
+            </div>
+
+            <div class="button-group">
+                <button type="button" class="btn btn-secondary" id="save-btn">Save to Storage</button>
+                <button type="button" class="btn btn-primary" id="qr-btn">Generate QR Code</button>
+            </div>
+
+            <div id="feedback"></div>
+
+            <div class="qr-container" id="qr-result" style="display: none;">
+                <h3>Scan this Code</h3>
+                <img src="" alt="Generated QR Code" id="qr-image">
+            </div>
+        </form>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Get DOM Elements ---
+            const form = document.getElementById('shop-form');
+            const customerNameEl = document.getElementById('customer-name');
+            const customerPhoneEl = document.getElementById('customer-phone');
+            const productNameEl = document.getElementById('product-name');
+            const productPriceEl = document.getElementById('product-price');
+            
+            const saveBtn = document.getElementById('save-btn');
+            const qrBtn = document.getElementById('qr-btn');
+            
+            const feedbackEl = document.getElementById('feedback');
+            const qrResultEl = document.getElementById('qr-result');
+            const qrImageEl = document.getElementById('qr-image');
+
+            // --- Helper Function: Get Form Data ---
+            function getFormData() {
+                const data = {
+                    customerName: customerNameEl.value,
+                    customerPhone: customerPhoneEl.value,
+                    productName: productNameEl.value,
+                    productPrice: productPriceEl.value,
+                    timestamp: new Date().toISOString()
+                };
+                return data;
+            }
+            
+            // --- Helper Function: Validate Form ---
+            function validateForm(data) {
+                if (!data.customerName || !data.productName || !data.productPrice) {
+                    showFeedback('Please fill in all required fields.', 'error');
+                    return false;
+                }
+                return true;
+            }
+            
+            // --- Helper Function: Show Feedback ---
+            function showFeedback(message, type) {
+                feedbackEl.textContent = message;
+                feedbackEl.className = type; // 'success' or 'error'
+                
+                // Clear feedback after 3 seconds
+                setTimeout(() => {
+                    feedbackEl.textContent = '';
+                    feedbackEl.className = '';
+                }, 3000);
+            }
+
+            // --- Event Listener: Save to Local Storage ---
+            saveBtn.addEventListener('click', () => {
+                const data = getFormData();
+                
+                if (!validateForm(data)) return;
+                
+                try {
+                    // 1. Get existing data from localStorage
+                    let entries = JSON.parse(localStorage.getItem('shopEntries')) || [];
+                    
+                    // 2. Add new data
+                    entries.push(data);
+                    
+                    // 3. Save back to localStorage
+                    localStorage.setItem('shopEntries', JSON.stringify(entries));
+                    
+                    // 4. Show success and clear form
+                    showFeedback('Entry saved successfully!', 'success');
+                    form.reset();
+                    qrResultEl.style.display = 'none'; // Hide QR if it was open
+
+                } catch (error) {
+                    console.error('Error saving to localStorage:', error);
+                    showFeedback('Error saving data. Storage might be full.', 'error');
+                }
+            });
+
+            // --- Event Listener: Generate QR Code ---
+            qrBtn.addEventListener('click', () => {
+                const data = getFormData();
+                
+                if (!validateForm(data)) return;
+
+                // 1. Convert data object to a JSON string
+                const dataString = JSON.stringify(data);
+                
+                // 2. URL-encode the string to make it safe for a URL
+                const encodedData = encodeURIComponent(dataString);
+                
+                // 3. Use the free goqr.me API
+                // We ask for a 250x250 pixel QR code
+                const qrApiUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodedData}`;
+                
+                // 4. Set the image source and display it
+                qrImageEl.src = qrApiUrl;
+                qrResultEl.style.display = 'block';
+                showFeedback('QR Code generated!', 'success');
+            });
+        });
+    </script>
+
+</body>
+</html>
